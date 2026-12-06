@@ -52,6 +52,7 @@ namespace Bookmark_Manager
                 this.DebugSettings.EnableFrameRateCounter = true;
             }
 #endif
+            SQLitePCL.Batteries.Init();
 
             Frame rootFrame = Window.Current.Content as Frame;
 

@@ -19,7 +19,7 @@ namespace Bookmark_Manager
         {
             this.InitializeComponent();
 
-            this.viewModel = new SearchBookmarksViewModel(BookmarkDataManager.Instance);
+            this.viewModel = new SearchBookmarksViewModel(BookmarkStore.Instance);
             this.DataContext = this.viewModel;
 
             this.navigationHelper = new NavigationHelper(this);
@@ -104,9 +104,7 @@ namespace Bookmark_Manager
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
             deleteItem.Click += async (s, args) =>
             {
-                BookmarkDataManager.Instance.Bookmarks.Remove(bookmark);
-                await BookmarkDataManager.Instance.SaveAsync();
-                PerformSearch(); // Refresh search results
+                await this.viewModel.DeleteAsync(bookmark);
             };
 
             menu.Items.Add(editItem);

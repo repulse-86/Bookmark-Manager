@@ -20,7 +20,7 @@ namespace Bookmark_Manager
         {
             this.InitializeComponent();
 
-            this.viewModel = new PivotViewModel(BookmarkDataManager.Instance);
+            this.viewModel = new PivotViewModel(BookmarkStore.Instance, CategoryStore.Instance);
             this.DataContext = this.viewModel;
 
             this.NavigationCacheMode = NavigationCacheMode.Required;
@@ -137,12 +137,7 @@ namespace Bookmark_Manager
             if (targetCategory != null)
             {
                 var selectedBookmarks = BookmarksGridView.SelectedItems.Cast<Bookmark>().ToList();
-                foreach (var bookmark in selectedBookmarks)
-                {
-                    bookmark.CategoryId = targetCategory.Id;
-                }
-
-                await BookmarkDataManager.Instance.SaveAsync();
+                await this.viewModel.AssignCategoryAsync(selectedBookmarks, targetCategory.Id);
 
                 this.viewModel.IsOverlayVisible = false;
 
@@ -177,8 +172,7 @@ namespace Bookmark_Manager
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
             deleteItem.Click += async (s, args) =>
             {
-                BookmarkDataManager.Instance.Bookmarks.Remove(bookmark);
-                await BookmarkDataManager.Instance.SaveAsync();
+                await this.viewModel.DeleteBookmarkAsync(bookmark);
             };
 
             var selectItem = new MenuFlyoutItem { Text = "select" };
@@ -220,7 +214,7 @@ namespace Bookmark_Manager
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
             deleteItem.Click += async (s, args) =>
             {
-                await BookmarkDataManager.Instance.DeleteCategoryAsync(category.Id);
+                await this.viewModel.DeleteCategoryAsync(category.Id);
             };
 
             menu.Items.Add(editItem);

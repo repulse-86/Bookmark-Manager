@@ -1,4 +1,4 @@
-using Bookmark_Manager.Common;
+﻿using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -8,14 +8,16 @@ namespace Bookmark_Manager.ViewModels
 {
     public sealed class CategoryBookmarksViewModel : ObservableObject
     {
-        private readonly BookmarkDataManager store;
+        private readonly BookmarkStore bookmarkStore;
+        private readonly CategoryStore categoryStore;
 
         private string categoryId;
         private string categoryTitle = "category";
 
-        public CategoryBookmarksViewModel(BookmarkDataManager store)
+        public CategoryBookmarksViewModel(BookmarkStore bookmarkStore, CategoryStore categoryStore)
         {
-            this.store = store;
+            this.bookmarkStore = bookmarkStore;
+            this.categoryStore = categoryStore;
             this.Bookmarks = new ObservableCollection<Bookmark>();
         }
 
@@ -33,7 +35,7 @@ namespace Bookmark_Manager.ViewModels
 
             var category = string.IsNullOrEmpty(categoryId)
                 ? null
-                : store.Categories.FirstOrDefault(c => c.Id == categoryId);
+                : categoryStore.FindById(categoryId);
 
             if (category == null)
             {
@@ -54,7 +56,7 @@ namespace Bookmark_Manager.ViewModels
             }
 
             Bookmarks.Clear();
-            foreach (var bookmark in store.Bookmarks.Where(b => b.CategoryId == categoryId))
+            foreach (var bookmark in bookmarkStore.Bookmarks.Where(b => b.CategoryId == categoryId))
             {
                 Bookmarks.Add(bookmark);
             }
@@ -62,13 +64,7 @@ namespace Bookmark_Manager.ViewModels
 
         public async Task DeleteAsync(Bookmark bookmark)
         {
-            if (bookmark == null)
-            {
-                return;
-            }
-
-            store.Bookmarks.Remove(bookmark);
-            await store.SaveAsync();
+            await bookmarkStore.DeleteAsync(bookmark);
             Refresh();
         }
     }

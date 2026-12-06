@@ -1,21 +1,20 @@
 using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Bookmark_Manager.ViewModels
 {
     public sealed class AddCategoryViewModel : ObservableObject
     {
-        private readonly BookmarkDataManager store;
+        private readonly CategoryStore categoryStore;
 
         private string editCategoryId;
         private string categoryName = string.Empty;
         private bool isEditing;
 
-        public AddCategoryViewModel(BookmarkDataManager store)
+        public AddCategoryViewModel(CategoryStore categoryStore)
         {
-            this.store = store;
+            this.categoryStore = categoryStore;
         }
 
         public string CategoryName
@@ -34,7 +33,7 @@ namespace Bookmark_Manager.ViewModels
         {
             var category = string.IsNullOrEmpty(id)
                 ? null
-                : store.Categories.FirstOrDefault(c => c.Id == id);
+                : categoryStore.FindById(id);
 
             if (category != null)
             {
@@ -60,11 +59,11 @@ namespace Bookmark_Manager.ViewModels
 
             if (!string.IsNullOrEmpty(editCategoryId))
             {
-                await store.UpdateCategoryAsync(editCategoryId, name);
+                await categoryStore.UpdateAsync(editCategoryId, name);
             }
             else
             {
-                await store.AddCategoryAsync(name);
+                await categoryStore.AddAsync(name);
             }
 
             return true;

@@ -1,5 +1,6 @@
-using Bookmark_Manager.Common;
+﻿using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
@@ -7,25 +8,27 @@ namespace Bookmark_Manager.ViewModels
 {
     public sealed class PivotViewModel : ObservableObject
     {
-        private readonly BookmarkDataManager store;
+        private readonly BookmarkStore bookmarkStore;
+        private readonly CategoryStore categoryStore;
 
         private bool isSelectionMode;
         private bool hasSelection;
         private bool isOverlayVisible;
 
-        public PivotViewModel(BookmarkDataManager store)
+        public PivotViewModel(BookmarkStore bookmarkStore, CategoryStore categoryStore)
         {
-            this.store = store;
+            this.bookmarkStore = bookmarkStore;
+            this.categoryStore = categoryStore;
         }
 
         public ObservableCollection<Bookmark> Bookmarks
         {
-            get { return store.Bookmarks; }
+            get { return bookmarkStore.Bookmarks; }
         }
 
         public ObservableCollection<Category> Categories
         {
-            get { return store.Categories; }
+            get { return categoryStore.Categories; }
         }
 
         public bool IsSelectionMode
@@ -46,9 +49,25 @@ namespace Bookmark_Manager.ViewModels
             set { SetProperty(ref isOverlayVisible, value, "IsOverlayVisible"); }
         }
 
-        public Task LoadAsync()
+        public async Task LoadAsync()
         {
-            return store.LoadAsync();
+            await categoryStore.LoadAsync();
+            await bookmarkStore.LoadAsync(categoryStore.Categories);
+        }
+
+        public Task DeleteBookmarkAsync(Bookmark bookmark)
+        {
+            return bookmarkStore.DeleteAsync(bookmark);
+        }
+
+        public Task AssignCategoryAsync(IEnumerable<Bookmark> bookmarks, string categoryId)
+        {
+            return bookmarkStore.AssignCategoryAsync(bookmarks, categoryId);
+        }
+
+        public Task DeleteCategoryAsync(string categoryId)
+        {
+            return categoryStore.DeleteAsync(categoryId);
         }
     }
 }

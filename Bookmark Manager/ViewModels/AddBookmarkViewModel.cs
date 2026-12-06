@@ -8,7 +8,8 @@ namespace Bookmark_Manager.ViewModels
 {
     public sealed class AddBookmarkViewModel : ObservableObject
     {
-        private readonly BookmarkDataManager store;
+        private readonly BookmarkStore bookmarkStore;
+        private readonly CategoryStore categoryStore;
 
         private string editBookmarkId;
         private string url = string.Empty;
@@ -16,14 +17,15 @@ namespace Bookmark_Manager.ViewModels
         private bool isEditing;
         private bool isBusy;
 
-        public AddBookmarkViewModel(BookmarkDataManager store)
+        public AddBookmarkViewModel(BookmarkStore bookmarkStore, CategoryStore categoryStore)
         {
-            this.store = store;
+            this.bookmarkStore = bookmarkStore;
+            this.categoryStore = categoryStore;
         }
 
         public ObservableCollection<Category> Categories
         {
-            get { return store.Categories; }
+            get { return categoryStore.Categories; }
         }
 
         public string Url
@@ -65,22 +67,22 @@ namespace Bookmark_Manager.ViewModels
         {
             var bookmark = string.IsNullOrEmpty(id)
                 ? null
-                : store.Bookmarks.FirstOrDefault(b => b.Id == id);
+                : bookmarkStore.FindById(id);
 
             if (bookmark != null)
             {
                 editBookmarkId = id;
                 IsEditing = true;
                 Url = bookmark.Url;
-                SelectedCategory = store.Categories.FirstOrDefault(c => c.Id == bookmark.CategoryId)
-                    ?? store.Categories.FirstOrDefault();
+                SelectedCategory = categoryStore.FindById(bookmark.CategoryId)
+                    ?? categoryStore.Categories.FirstOrDefault();
             }
             else
             {
                 editBookmarkId = null;
                 IsEditing = false;
                 Url = string.Empty;
-                SelectedCategory = store.Categories.FirstOrDefault();
+                SelectedCategory = categoryStore.Categories.FirstOrDefault();
             }
         }
 
@@ -100,11 +102,11 @@ namespace Bookmark_Manager.ViewModels
             {
                 if (!string.IsNullOrEmpty(editBookmarkId))
                 {
-                    await store.UpdateBookmarkAsync(editBookmarkId, targetUrl, categoryId);
+                    await bookmarkStore.UpdateAsync(editBookmarkId, targetUrl, categoryId);
                 }
                 else
                 {
-                    await store.AddBookmarkAsync(targetUrl, categoryId);
+                    await bookmarkStore.AddAsync(targetUrl, categoryId);
                 }
 
                 return true;

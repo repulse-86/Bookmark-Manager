@@ -2,16 +2,19 @@ using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Bookmark_Manager.ViewModels
 {
     public sealed class SearchBookmarksViewModel : ObservableObject
     {
-        private readonly BookmarkDataManager store;
+        private readonly BookmarkStore bookmarkStore;
 
-        public SearchBookmarksViewModel(BookmarkDataManager store)
+        private string currentQuery = string.Empty;
+
+        public SearchBookmarksViewModel(BookmarkStore bookmarkStore)
         {
-            this.store = store;
+            this.bookmarkStore = bookmarkStore;
             this.SearchResults = new ObservableCollection<Bookmark>();
         }
 
@@ -19,23 +22,30 @@ namespace Bookmark_Manager.ViewModels
 
         public void Search(string query)
         {
+            currentQuery = query ?? string.Empty;
             SearchResults.Clear();
 
-            query = (query ?? string.Empty).Trim().ToLower();
-            if (query.Length == 0)
+            string normalized = currentQuery.Trim().ToLower();
+            if (normalized.Length == 0)
             {
                 return;
             }
 
-            var results = store.Bookmarks.Where(b =>
-                (!string.IsNullOrEmpty(b.Title) && b.Title.ToLower().Contains(query)) ||
-                (!string.IsNullOrEmpty(b.Url) && b.Url.ToLower().Contains(query)) ||
-                (!string.IsNullOrEmpty(b.Snippet) && b.Snippet.ToLower().Contains(query)));
+            var results = bookmarkStore.Bookmarks.Where(b =>
+                (!string.IsNullOrEmpty(b.Title) && b.Title.ToLower().Contains(normalized)) ||
+                (!string.IsNullOrEmpty(b.Url) && b.Url.ToLower().Contains(normalized)) ||
+                (!string.IsNullOrEmpty(b.Snippet) && b.Snippet.ToLower().Contains(normalized)));
 
             foreach (var bookmark in results)
             {
                 SearchResults.Add(bookmark);
             }
+        }
+
+        public async Task DeleteAsync(Bookmark bookmark)
+        {
+            await bookmarkStore.DeleteAsync(bookmark);
+            Search(currentQuery);
         }
     }
 }

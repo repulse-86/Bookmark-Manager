@@ -19,7 +19,7 @@ namespace Bookmark_Manager
         {
             this.InitializeComponent();
 
-            this.viewModel = new CategoryBookmarksViewModel(BookmarkDataManager.Instance);
+            this.viewModel = new CategoryBookmarksViewModel(BookmarkStore.Instance, CategoryStore.Instance);
             this.DataContext = this.viewModel;
 
             this.navigationHelper = new NavigationHelper(this);
