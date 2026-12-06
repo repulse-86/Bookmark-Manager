@@ -23,8 +23,9 @@
                 <TextBlock Text="BOOKMARK MANAGER" Foreground="{ThemeResource PhoneAccentBrush}" FontWeight="SemiBold" FontSize="12" CharacterSpacing="50"/>
             </Pivot.Title>
             
-            <PivotItem x:Name="CategoryPivotItem" Header="category" Margin="19,10,19,0">
+            <PivotItem x:Name="CategoryPivotItem" Header="{Binding CategoryTitle}" Margin="19,10,19,0">
                 <GridView x:Name="BookmarksGridView"
+                          ItemsSource="{Binding Bookmarks}"
                           IsItemClickEnabled="True"
                           ItemClick="BookmarksGridView_ItemClick"
                           SizeChanged="BookmarksGridView_SizeChanged"

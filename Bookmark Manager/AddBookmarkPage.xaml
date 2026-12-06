@@ -25,15 +25,29 @@
 
         <StackPanel Grid.Row="0" Margin="19,12,0,26.5">
             <TextBlock Text="BOOKMARK MANAGER" Style="{ThemeResource TitleTextBlockStyle}"/>
-            <TextBlock x:Name="PageHeader" Text="add bookmark" Style="{ThemeResource HeaderTextBlockStyle}" CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"/>
+            <Grid>
+                <TextBlock Text="add bookmark"
+                           Style="{ThemeResource HeaderTextBlockStyle}"
+                           CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"
+                           Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}"/>
+                <TextBlock Text="edit bookmark"
+                           Style="{ThemeResource HeaderTextBlockStyle}"
+                           CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"
+                           Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"/>
+            </Grid>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="19,0,19,0">
             <TextBlock Text="Bookmark URL" Style="{ThemeResource BodyTextBlockStyle}" Margin="0,0,0,9.5"/>
-            <TextBox x:Name="UrlTextBox" InputScope="Url" Margin="0,0,0,20"/>
+            <TextBox x:Name="UrlTextBox" InputScope="Url" Margin="0,0,0,20"
+                     Text="{Binding Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding IsInteractive}"/>
 
             <TextBlock Text="Category" Style="{ThemeResource BodyTextBlockStyle}" Margin="0,0,0,9.5"/>
-            <ComboBox x:Name="CategoryComboBox" Margin="0,0,0,20" HorizontalAlignment="Stretch">
+            <ComboBox x:Name="CategoryComboBox" Margin="0,0,0,20" HorizontalAlignment="Stretch"
+                      ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                      IsEnabled="{Binding IsInteractive}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Name}"/>
@@ -41,8 +55,9 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
 
-            <Button x:Name="SaveButton" Content="Save" HorizontalAlignment="Stretch" Click="SaveButton_Click"/>
-            <ProgressRing x:Name="LoadingProgress" Margin="0,15,0,0" Width="30" Height="30" IsActive="False"/>
+            <Button x:Name="SaveButton" Content="Save" HorizontalAlignment="Stretch" Click="SaveButton_Click"
+                    IsEnabled="{Binding IsInteractive}"/>
+            <ProgressRing x:Name="LoadingProgress" Margin="0,15,0,0" Width="30" Height="30" IsActive="{Binding IsBusy}"/>
         </StackPanel>
     </Grid>
 </Page>

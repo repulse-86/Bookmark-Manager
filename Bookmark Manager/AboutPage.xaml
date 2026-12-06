@@ -29,9 +29,10 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="19,0,19,0">
-            <TextBlock x:Name="VersionTextBlock" Text="Version"
-                       Style="{ThemeResource BodyTextBlockStyle}"
-                       Margin="0,0,0,10" Opacity="0.6"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10" Opacity="0.6">
+                <TextBlock Text="Version" Style="{ThemeResource BodyTextBlockStyle}"/>
+                <TextBlock Text="{Binding VersionNumber}" Style="{ThemeResource BodyTextBlockStyle}" Margin="4,0,0,0"/>
+            </StackPanel>
             <TextBlock Text="Bookmark Manager for Windows Phone 8.1" Style="{ThemeResource BodyTextBlockStyle}" Margin="0,0,0,10"/>
             <TextBlock Text="Save, organize, and quickly open your favorite links." Style="{ThemeResource BodyTextBlockStyle}" Margin="0,0,0,20"/>
             <TextBlock Text="support the project" Style="{ThemeResource BodyTextBlockStyle}" FontWeight="SemiBold" Margin="0,0,0,10"/>

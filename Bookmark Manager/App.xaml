@@ -2,6 +2,10 @@
     x:Class="Bookmark_Manager.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Bookmark_Manager">
+    xmlns:local="using:Bookmark_Manager"
+    xmlns:common="using:Bookmark_Manager.Common">
 
+    <Application.Resources>
+        <common:BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Application.Resources>
 </Application>

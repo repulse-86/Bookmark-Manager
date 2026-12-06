@@ -1,4 +1,5 @@
 using Bookmark_Manager.Common;
+using Bookmark_Manager.ViewModels;
 using System;
 using Windows.System;
 using Windows.UI.Xaml;
@@ -14,15 +15,10 @@ namespace Bookmark_Manager
         public AboutPage()
         {
             this.InitializeComponent();
-            this.navigationHelper = new NavigationHelper(this);
-            SetVersion();
-        }
 
-        private void SetVersion()
-        {
-            var package = Windows.ApplicationModel.Package.Current;
-            var version = package.Id.Version;
-            VersionTextBlock.Text = $"Version {version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
+            this.DataContext = new AboutViewModel();
+
+            this.navigationHelper = new NavigationHelper(this);
         }
 
         public NavigationHelper NavigationHelper

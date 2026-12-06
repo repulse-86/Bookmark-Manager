@@ -1,5 +1,6 @@
 using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
+using Bookmark_Manager.ViewModels;
 using System;
 using System.Linq;
 using Windows.System;
@@ -13,10 +14,14 @@ namespace Bookmark_Manager
     public sealed partial class PivotPage : Page
     {
         private readonly NavigationHelper navigationHelper;
+        private readonly PivotViewModel viewModel;
 
         public PivotPage()
         {
             this.InitializeComponent();
+
+            this.viewModel = new PivotViewModel(BookmarkDataManager.Instance);
+            this.DataContext = this.viewModel;
 
             this.NavigationCacheMode = NavigationCacheMode.Required;
 
@@ -32,15 +37,9 @@ namespace Bookmark_Manager
 
         private async void NavigationHelper_LoadState(object sender, LoadStateEventArgs e)
         {
-            await BookmarkDataManager.Instance.LoadAsync();
-
-            BookmarksGridView.ItemsSource = BookmarkDataManager.Instance.Bookmarks;
-            CategoriesGridView.ItemsSource = BookmarkDataManager.Instance.Categories;
-            FullScreenCategoriesListView.ItemsSource = BookmarkDataManager.Instance.Categories;
+            await this.viewModel.LoadAsync();
 
             SetSelectionMode(false);
-
-            CategorySelectionOverlay.Visibility = Visibility.Collapsed;
 
             SetGridItemSizes();
         }
@@ -67,35 +66,8 @@ namespace Bookmark_Manager
                 BookmarksGridView.IsItemClickEnabled = true;
             }
 
-            UpdateAppBarButtons();
-        }
-
-        private void UpdateAppBarButtons()
-        {
-            bool isMultiple = BookmarksGridView.SelectionMode == ListViewSelectionMode.Multiple;
-
-            if (isMultiple)
-            {
-                AddBookmarkButton.Visibility = Visibility.Collapsed;
-                AddCategoryButton.Visibility = Visibility.Collapsed;
-                SearchButton.Visibility = Visibility.Collapsed;
-                AboutButton.Visibility = Visibility.Collapsed;
-
-                AddToCategoryButton.Visibility = Visibility.Visible;
-                AddToCategoryButton.IsEnabled = BookmarksGridView.SelectedItems.Count > 0;
-                CancelSelectionButton.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                AddBookmarkButton.Visibility = Visibility.Visible;
-                AddCategoryButton.Visibility = Visibility.Visible;
-                SearchButton.Visibility = Visibility.Visible;
-                AboutButton.Visibility = Visibility.Visible;
-
-                AddToCategoryButton.Visibility = Visibility.Collapsed;
-                AddToCategoryButton.IsEnabled = false;
-                CancelSelectionButton.Visibility = Visibility.Collapsed;
-            }
+            this.viewModel.IsSelectionMode = isMultiple;
+            this.viewModel.HasSelection = isMultiple && BookmarksGridView.SelectedItems.Count > 0;
         }
 
         private async void BookmarksGridView_ItemClick(object sender, ItemClickEventArgs e)
@@ -117,7 +89,7 @@ namespace Bookmark_Manager
 
         private void BookmarksGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            UpdateAppBarButtons();
+            this.viewModel.HasSelection = BookmarksGridView.SelectedItems.Count > 0;
         }
 
         private void CategoriesGridView_ItemClick(object sender, ItemClickEventArgs e)
@@ -151,7 +123,7 @@ namespace Bookmark_Manager
 
         private void AddToCategoryButton_Click(object sender, RoutedEventArgs e)
         {
-            CategorySelectionOverlay.Visibility = Visibility.Visible;
+            this.viewModel.IsOverlayVisible = true;
         }
 
         private void CancelSelectionButton_Click(object sender, RoutedEventArgs e)
@@ -172,7 +144,7 @@ namespace Bookmark_Manager
 
                 await BookmarkDataManager.Instance.SaveAsync();
 
-                CategorySelectionOverlay.Visibility = Visibility.Collapsed;
+                this.viewModel.IsOverlayVisible = false;
 
                 SetSelectionMode(false);
             }
@@ -310,9 +282,9 @@ namespace Bookmark_Manager
 
         private void HardwareButtons_BackPressed(object sender, Windows.Phone.UI.Input.BackPressedEventArgs e)
         {
-            if (CategorySelectionOverlay.Visibility == Visibility.Visible)
+            if (this.viewModel.IsOverlayVisible)
             {
-                CategorySelectionOverlay.Visibility = Visibility.Collapsed;
+                this.viewModel.IsOverlayVisible = false;
                 e.Handled = true; // Prevent the app from exiting
             }
             else if (BookmarksGridView.SelectionMode == ListViewSelectionMode.Multiple)

@@ -1,7 +1,7 @@
 using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
+using Bookmark_Manager.ViewModels;
 using System;
-using System.Linq;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -13,10 +13,15 @@ namespace Bookmark_Manager
     public sealed partial class SearchBookmarksPage : Page
     {
         private readonly NavigationHelper navigationHelper;
+        private readonly SearchBookmarksViewModel viewModel;
 
         public SearchBookmarksPage()
         {
             this.InitializeComponent();
+
+            this.viewModel = new SearchBookmarksViewModel(BookmarkDataManager.Instance);
+            this.DataContext = this.viewModel;
+
             this.navigationHelper = new NavigationHelper(this);
         }
 
@@ -37,20 +42,7 @@ namespace Bookmark_Manager
 
         private void PerformSearch()
         {
-            string query = SearchTextBox.Text.Trim().ToLower();
-            if (string.IsNullOrEmpty(query))
-            {
-                SearchResultsGridView.ItemsSource = null;
-                return;
-            }
-
-            var results = BookmarkDataManager.Instance.Bookmarks.Where(b =>
-                (!string.IsNullOrEmpty(b.Title) && b.Title.ToLower().Contains(query)) ||
-                (!string.IsNullOrEmpty(b.Url) && b.Url.ToLower().Contains(query)) ||
-                (!string.IsNullOrEmpty(b.Snippet) && b.Snippet.ToLower().Contains(query))
-            ).ToList();
-
-            SearchResultsGridView.ItemsSource = results;
+            this.viewModel.Search(SearchTextBox.Text);
         }
 
         private void SearchButton_Click(object sender, RoutedEventArgs e)

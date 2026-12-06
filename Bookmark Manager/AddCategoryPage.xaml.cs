@@ -1,7 +1,7 @@
 using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
+using Bookmark_Manager.ViewModels;
 using System;
-using System.Linq;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
@@ -11,11 +11,15 @@ namespace Bookmark_Manager
     public sealed partial class AddCategoryPage : Page
     {
         private readonly NavigationHelper navigationHelper;
-        private string editCategoryId = null;
+        private readonly AddCategoryViewModel viewModel;
 
         public AddCategoryPage()
         {
             this.InitializeComponent();
+
+            this.viewModel = new AddCategoryViewModel(BookmarkDataManager.Instance);
+            this.DataContext = this.viewModel;
+
             this.navigationHelper = new NavigationHelper(this);
         }
 
@@ -28,23 +32,7 @@ namespace Bookmark_Manager
         {
             this.navigationHelper.OnNavigatedTo(e);
 
-            string idParam = e.Parameter as string;
-            if (!string.IsNullOrEmpty(idParam))
-            {
-                var category = BookmarkDataManager.Instance.Categories.FirstOrDefault(c => c.Id == idParam);
-                if (category != null)
-                {
-                    editCategoryId = idParam;
-                    PageHeader.Text = "edit category";
-                    CategoryNameTextBox.Text = category.Name;
-                }
-            }
-            else
-            {
-                editCategoryId = null;
-                PageHeader.Text = "add category";
-                CategoryNameTextBox.Text = string.Empty;
-            }
+            this.viewModel.Load(e.Parameter as string);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -54,22 +42,14 @@ namespace Bookmark_Manager
 
         private async void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            string categoryName = CategoryNameTextBox.Text;
-            if (!string.IsNullOrWhiteSpace(categoryName))
+            if (!await this.viewModel.SaveAsync())
             {
-                if (!string.IsNullOrEmpty(editCategoryId))
-                {
-                    await BookmarkDataManager.Instance.UpdateCategoryAsync(editCategoryId, categoryName);
-                }
-                else
-                {
-                    await BookmarkDataManager.Instance.AddCategoryAsync(categoryName);
-                }
+                return;
+            }
 
-                if (this.Frame.CanGoBack)
-                {
-                    this.Frame.GoBack();
-                }
+            if (this.Frame.CanGoBack)
+            {
+                this.Frame.GoBack();
             }
         }
     }

@@ -1,7 +1,7 @@
 using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
+using Bookmark_Manager.ViewModels;
 using System;
-using System.Linq;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -13,11 +13,15 @@ namespace Bookmark_Manager
     public sealed partial class CategoryBookmarksPage : Page
     {
         private readonly NavigationHelper navigationHelper;
-        private string categoryId;
+        private readonly CategoryBookmarksViewModel viewModel;
 
         public CategoryBookmarksPage()
         {
             this.InitializeComponent();
+
+            this.viewModel = new CategoryBookmarksViewModel(BookmarkDataManager.Instance);
+            this.DataContext = this.viewModel;
+
             this.navigationHelper = new NavigationHelper(this);
         }
 
@@ -30,31 +34,12 @@ namespace Bookmark_Manager
         {
             this.navigationHelper.OnNavigatedTo(e);
 
-            categoryId = e.Parameter as string;
-            if (!string.IsNullOrEmpty(categoryId))
-            {
-                var category = BookmarkDataManager.Instance.Categories.FirstOrDefault(c => c.Id == categoryId);
-                if (category != null)
-                {
-                    CategoryPivotItem.Header = category.Name.ToLower();
-                }
-
-                RefreshBookmarks();
-            }
+            this.viewModel.Load(e.Parameter as string);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             this.navigationHelper.OnNavigatedFrom(e);
-        }
-
-        private void RefreshBookmarks()
-        {
-            if (!string.IsNullOrEmpty(categoryId))
-            {
-                var categoryBookmarks = BookmarkDataManager.Instance.Bookmarks.Where(b => b.CategoryId == categoryId).ToList();
-                BookmarksGridView.ItemsSource = categoryBookmarks;
-            }
         }
 
         private async void BookmarksGridView_ItemClick(object sender, ItemClickEventArgs e)
@@ -101,9 +86,7 @@ namespace Bookmark_Manager
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
             deleteItem.Click += async (s, args) =>
             {
-                BookmarkDataManager.Instance.Bookmarks.Remove(bookmark);
-                await BookmarkDataManager.Instance.SaveAsync();
-                RefreshBookmarks();
+                await this.viewModel.DeleteAsync(bookmark);
             };
 
             menu.Items.Add(editItem);

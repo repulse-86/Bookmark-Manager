@@ -1,3 +1,4 @@
+using Bookmark_Manager.Common;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -11,14 +12,56 @@ using Windows.Storage;
 
 namespace Bookmark_Manager.Data
 {
-    public class Bookmark
+    public class Bookmark : ObservableObject
     {
-        public string Id { get; set; }
-        public string Url { get; set; }
-        public string Title { get; set; }
-        public string ImageUrl { get; set; }
-        public string Snippet { get; set; }
-        public string CategoryId { get; set; }
+        private string _id = string.Empty;
+        private string _url = string.Empty;
+        private string _title = string.Empty;
+        private string _imageUrl = string.Empty;
+        private string _snippet = string.Empty;
+        private string _categoryId = string.Empty;
+
+        public string Id
+        {
+            get { return _id; }
+            set { SetProperty(ref _id, value, "Id"); }
+        }
+
+        public string Url
+        {
+            get { return _url; }
+            set { SetProperty(ref _url, value, "Url"); }
+        }
+
+        public string Title
+        {
+            get { return _title; }
+            set { SetProperty(ref _title, value, "Title"); }
+        }
+
+        public string ImageUrl
+        {
+            get { return _imageUrl; }
+            set
+            {
+                if (SetProperty(ref _imageUrl, value, "ImageUrl"))
+                {
+                    OnPropertyChanged("Thumbnail");
+                }
+            }
+        }
+
+        public string Snippet
+        {
+            get { return _snippet; }
+            set { SetProperty(ref _snippet, value, "Snippet"); }
+        }
+
+        public string CategoryId
+        {
+            get { return _categoryId; }
+            set { SetProperty(ref _categoryId, value, "CategoryId"); }
+        }
 
         public string Thumbnail
         {
@@ -58,10 +101,22 @@ namespace Bookmark_Manager.Data
         }
     }
 
-    public class Category
+    public class Category : ObservableObject
     {
-        public string Id { get; set; }
-        public string Name { get; set; }
+        private string _id = string.Empty;
+        private string _name = string.Empty;
+
+        public string Id
+        {
+            get { return _id; }
+            set { SetProperty(ref _id, value, "Id"); }
+        }
+
+        public string Name
+        {
+            get { return _name; }
+            set { SetProperty(ref _name, value, "Name"); }
+        }
 
         public JsonObject ToJsonObject()
         {
@@ -83,18 +138,15 @@ namespace Bookmark_Manager.Data
 
     public sealed class BookmarkDataManager
     {
-        private static readonly BookmarkDataManager _instance = new BookmarkDataManager();
-        public static BookmarkDataManager Instance { get { return _instance; } }
-
         private const string DataFileName = "bookmark_data.json";
 
-        public ObservableCollection<Bookmark> Bookmarks { get; private set; }
-        public ObservableCollection<Category> Categories { get; private set; }
+        public static BookmarkDataManager Instance { get; } = new BookmarkDataManager();
+
+        public ObservableCollection<Bookmark> Bookmarks { get; } = new ObservableCollection<Bookmark>();
+        public ObservableCollection<Category> Categories { get; } = new ObservableCollection<Category>();
 
         private BookmarkDataManager()
         {
-            Bookmarks = new ObservableCollection<Bookmark>();
-            Categories = new ObservableCollection<Category>();
         }
 
         public async Task LoadAsync()
@@ -242,13 +294,6 @@ namespace Bookmark_Manager.Data
 
             category.Name = name.Trim();
 
-            // Force collection update
-            int idx = Categories.IndexOf(category);
-            if (idx >= 0)
-            {
-                Categories[idx] = category;
-            }
-
             await SaveAsync();
         }
 
@@ -321,13 +366,6 @@ namespace Bookmark_Manager.Data
             bookmark.Title = !string.IsNullOrWhiteSpace(preview.Title) ? preview.Title : GetHostName(normalizedUrl);
             bookmark.ImageUrl = preview.ImageUrl;
             bookmark.Snippet = preview.Snippet;
-
-            // Force collection changed event
-            int idx = Bookmarks.IndexOf(bookmark);
-            if (idx >= 0)
-            {
-                Bookmarks[idx] = bookmark;
-            }
 
             await SaveAsync();
         }

@@ -25,12 +25,22 @@
 
         <StackPanel Grid.Row="0" Margin="19,12,0,26.5">
             <TextBlock Text="BOOKMARK MANAGER" Style="{ThemeResource TitleTextBlockStyle}"/>
-            <TextBlock x:Name="PageHeader" Text="add category" Style="{ThemeResource HeaderTextBlockStyle}" CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"/>
+            <Grid>
+                <TextBlock Text="add category"
+                           Style="{ThemeResource HeaderTextBlockStyle}"
+                           CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"
+                           Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}"/>
+                <TextBlock Text="edit category"
+                           Style="{ThemeResource HeaderTextBlockStyle}"
+                           CharacterSpacing="{ThemeResource PivotHeaderItemCharacterSpacing}"
+                           Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}"/>
+            </Grid>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="19,0,19,0">
             <TextBlock Text="Category Name" Style="{ThemeResource BodyTextBlockStyle}" Margin="0,0,0,9.5" />
-            <TextBox x:Name="CategoryNameTextBox" Margin="0,0,0,20"/>
+            <TextBox x:Name="CategoryNameTextBox" Margin="0,0,0,20"
+                     Text="{Binding CategoryName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Button Content="Save" HorizontalAlignment="Stretch" Click="SaveButton_Click"/>
         </StackPanel>
     </Grid>
