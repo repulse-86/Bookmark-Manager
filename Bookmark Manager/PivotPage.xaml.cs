@@ -49,9 +49,9 @@ namespace Bookmark_Manager
 
         }
 
-        private void SetSelectionMode(bool isMultiple)
+        private void SetSelectionMode(bool isMultipleSelection)
         {
-            if (isMultiple)
+            if (isMultipleSelection)
             {
                 BookmarksGridView.SelectionMode = ListViewSelectionMode.Multiple;
                 BookmarksGridView.IsItemClickEnabled = false;
@@ -66,8 +66,8 @@ namespace Bookmark_Manager
                 BookmarksGridView.IsItemClickEnabled = true;
             }
 
-            this.viewModel.IsSelectionMode = isMultiple;
-            this.viewModel.HasSelection = isMultiple && BookmarksGridView.SelectedItems.Count > 0;
+            this.viewModel.IsSelectionMode = isMultipleSelection;
+            this.viewModel.HasSelection = isMultipleSelection && BookmarksGridView.SelectedItems.Count > 0;
         }
 
         private async void BookmarksGridView_ItemClick(object sender, ItemClickEventArgs e)
@@ -155,28 +155,28 @@ namespace Bookmark_Manager
             }
         }
 
-        private void ShowContextMenu(FrameworkElement element)
+        private void ShowContextMenu(FrameworkElement sourceElement)
         {
-            if (element == null) return;
-            var bookmark = element.DataContext as Bookmark;
+            if (sourceElement == null) return;
+            var bookmark = sourceElement.DataContext as Bookmark;
             if (bookmark == null) return;
 
             var menu = new MenuFlyout();
 
             var editItem = new MenuFlyoutItem { Text = "edit" };
-            editItem.Click += (s, args) =>
+            editItem.Click += (sender, args) =>
             {
                 Frame.Navigate(typeof(AddBookmarkPage), bookmark.Id);
             };
 
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
-            deleteItem.Click += async (s, args) =>
+            deleteItem.Click += async (sender, args) =>
             {
                 await this.viewModel.DeleteBookmarkAsync(bookmark);
             };
 
             var selectItem = new MenuFlyoutItem { Text = "select" };
-            selectItem.Click += (s, args) =>
+            selectItem.Click += (sender, args) =>
             {
                 SetSelectionMode(true);
                 BookmarksGridView.SelectedItems.Add(bookmark);
@@ -186,7 +186,7 @@ namespace Bookmark_Manager
             menu.Items.Add(deleteItem);
             menu.Items.Add(selectItem);
 
-            menu.ShowAt(element);
+            menu.ShowAt(sourceElement);
         }
 
         private void CategoryGrid_Holding(object sender, HoldingRoutedEventArgs e)
@@ -197,22 +197,22 @@ namespace Bookmark_Manager
             }
         }
 
-        private void ShowCategoryContextMenu(FrameworkElement element)
+        private void ShowCategoryContextMenu(FrameworkElement sourceElement)
         {
-            if (element == null) return;
-            var category = element.DataContext as Category;
+            if (sourceElement == null) return;
+            var category = sourceElement.DataContext as Category;
             if (category == null) return;
 
             var menu = new MenuFlyout();
 
             var editItem = new MenuFlyoutItem { Text = "edit" };
-            editItem.Click += (s, args) =>
+            editItem.Click += (sender, args) =>
             {
                 Frame.Navigate(typeof(AddCategoryPage), category.Id);
             };
 
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
-            deleteItem.Click += async (s, args) =>
+            deleteItem.Click += async (sender, args) =>
             {
                 await this.viewModel.DeleteCategoryAsync(category.Id);
             };
@@ -220,7 +220,7 @@ namespace Bookmark_Manager
             menu.Items.Add(editItem);
             menu.Items.Add(deleteItem);
 
-            menu.ShowAt(element);
+            menu.ShowAt(sourceElement);
         }
 
         #endregion

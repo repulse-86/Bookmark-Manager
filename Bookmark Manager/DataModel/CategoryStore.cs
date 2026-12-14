@@ -22,28 +22,28 @@ namespace Bookmark_Manager.Data
         public async Task LoadAsync()
         {
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
-            var stored = await connection.Table<Category>().ToListAsync();
+            var storedCategories = await connection.Table<Category>().ToListAsync();
 
             Categories.Clear();
-            foreach (var category in stored)
+            foreach (var category in storedCategories)
             {
                 Categories.Add(category);
             }
         }
 
-        public Category FindById(string id)
+        public Category FindById(string categoryId)
         {
-            return Categories.FirstOrDefault(c => c.Id == id);
+            return Categories.FirstOrDefault(c => c.Id == categoryId);
         }
 
-        public Category FindByName(string name)
+        public Category FindByName(string categoryName)
         {
-            return Categories.FirstOrDefault(c => c.Name == name);
+            return Categories.FirstOrDefault(c => c.Name == categoryName);
         }
 
-        public async Task AddAsync(string name)
+        public async Task AddAsync(string categoryName)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            if (string.IsNullOrWhiteSpace(categoryName))
             {
                 return;
             }
@@ -51,7 +51,7 @@ namespace Bookmark_Manager.Data
             var category = new Category
             {
                 Id = Guid.NewGuid().ToString(),
-                Name = name.Trim()
+                Name = categoryName.Trim()
             };
 
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
@@ -60,28 +60,28 @@ namespace Bookmark_Manager.Data
             Categories.Add(category);
         }
 
-        public async Task UpdateAsync(string id, string name)
+        public async Task UpdateAsync(string categoryId, string categoryName)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            if (string.IsNullOrWhiteSpace(categoryName))
             {
                 return;
             }
 
-            var category = FindById(id);
+            var category = FindById(categoryId);
             if (category == null)
             {
                 return;
             }
 
-            category.Name = name.Trim();
+            category.Name = categoryName.Trim();
 
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
             await connection.UpdateAsync(category);
         }
 
-        public async Task DeleteAsync(string id)
+        public async Task DeleteAsync(string categoryId)
         {
-            var category = FindById(id);
+            var category = FindById(categoryId);
             if (category == null)
             {
                 return;
@@ -93,11 +93,11 @@ namespace Bookmark_Manager.Data
             // the category is deleted, or neither happens.
             await connection.RunInTransactionAsync(tx =>
             {
-                tx.Execute("UPDATE Bookmark SET CategoryId = '' WHERE CategoryId = ?", id);
-                tx.Delete<Category>(id);
+                tx.Execute("UPDATE Bookmark SET CategoryId = '' WHERE CategoryId = ?", categoryId);
+                tx.Delete<Category>(categoryId);
             });
 
-            bookmarkStore.ApplyCategoryCleared(id);
+            bookmarkStore.ApplyCategoryCleared(categoryId);
             Categories.Remove(category);
         }
     }

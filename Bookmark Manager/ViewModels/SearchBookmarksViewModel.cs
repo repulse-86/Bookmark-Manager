@@ -24,18 +24,18 @@ namespace Bookmark_Manager.ViewModels
             currentQuery = query ?? string.Empty;
             SearchResults.Clear();
 
-            string normalized = currentQuery.Trim().ToLower();
-            if (normalized.Length == 0)
+            string normalizedQuery = currentQuery.Trim().ToLower();
+            if (normalizedQuery.Length == 0)
             {
                 return;
             }
 
-            var results = bookmarkStore.Bookmarks.Where(b =>
-                (!string.IsNullOrEmpty(b.Title) && b.Title.ToLower().Contains(normalized)) ||
-                (!string.IsNullOrEmpty(b.Url) && b.Url.ToLower().Contains(normalized)) ||
-                (!string.IsNullOrEmpty(b.Snippet) && b.Snippet.ToLower().Contains(normalized)));
+            var matchingBookmarks = bookmarkStore.Bookmarks.Where(b =>
+                (!string.IsNullOrEmpty(b.Title) && b.Title.ToLower().Contains(normalizedQuery)) ||
+                (!string.IsNullOrEmpty(b.Url) && b.Url.ToLower().Contains(normalizedQuery)) ||
+                (!string.IsNullOrEmpty(b.Snippet) && b.Snippet.ToLower().Contains(normalizedQuery)));
 
-            foreach (var bookmark in results)
+            foreach (var bookmark in matchingBookmarks)
             {
                 SearchResults.Add(bookmark);
             }

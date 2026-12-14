@@ -22,10 +22,10 @@ namespace Bookmark_Manager.Data
         public async Task LoadAsync(IEnumerable<Category> categories)
         {
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
-            var stored = await connection.Table<Bookmark>().ToListAsync();
+            var storedBookmarks = await connection.Table<Bookmark>().ToListAsync();
 
             Bookmarks.Clear();
-            foreach (var bookmark in stored)
+            foreach (var bookmark in storedBookmarks)
             {
                 Bookmarks.Add(bookmark);
             }
@@ -39,13 +39,13 @@ namespace Bookmark_Manager.Data
 
         private async Task SeedDefaultsAsync(IEnumerable<Category> categories)
         {
-            var available = categories == null
+            var availableCategories = categories == null
                 ? new List<Category>()
                 : categories.ToList();
 
-            var tech = available.FirstOrDefault(c => c.Name == "Tech");
-            var news = available.FirstOrDefault(c => c.Name == "News");
-            var social = available.FirstOrDefault(c => c.Name == "Social");
+            var tech = availableCategories.FirstOrDefault(c => c.Name == "Tech");
+            var news = availableCategories.FirstOrDefault(c => c.Name == "News");
+            var social = availableCategories.FirstOrDefault(c => c.Name == "Social");
 
             var seedEntries = new[]
             {
@@ -56,11 +56,11 @@ namespace Bookmark_Manager.Data
                 new { Url = "https://www.wikipedia.org", Category = news }
             };
 
-            var seeded = new List<Bookmark>();
+            var seededBookmarks = new List<Bookmark>();
             foreach (var entry in seedEntries)
             {
                 var preview = await ParseLinkPreviewAsync(entry.Url);
-                seeded.Add(new Bookmark
+                seededBookmarks.Add(new Bookmark
                 {
                     Id = Guid.NewGuid().ToString(),
                     Url = entry.Url,
@@ -72,17 +72,17 @@ namespace Bookmark_Manager.Data
             }
 
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
-            await connection.InsertAllAsync(seeded);
+            await connection.InsertAllAsync(seededBookmarks);
 
-            foreach (var bookmark in seeded)
+            foreach (var bookmark in seededBookmarks)
             {
                 Bookmarks.Add(bookmark);
             }
         }
 
-        public Bookmark FindById(string id)
+        public Bookmark FindById(string bookmarkId)
         {
-            return Bookmarks.FirstOrDefault(b => b.Id == id);
+            return Bookmarks.FirstOrDefault(b => b.Id == bookmarkId);
         }
 
         public async Task AddAsync(string url, string categoryId)
@@ -112,9 +112,9 @@ namespace Bookmark_Manager.Data
             Bookmarks.Add(bookmark);
         }
 
-        public async Task UpdateAsync(string id, string url, string categoryId)
+        public async Task UpdateAsync(string bookmarkId, string url, string categoryId)
         {
-            var bookmark = FindById(id);
+            var bookmark = FindById(bookmarkId);
             if (bookmark == null || string.IsNullOrWhiteSpace(url))
             {
                 return;
@@ -157,15 +157,15 @@ namespace Bookmark_Manager.Data
                 return;
             }
 
-            var targets = bookmarks.ToList();
-            if (targets.Count == 0)
+            var bookmarksToUpdate = bookmarks.ToList();
+            if (bookmarksToUpdate.Count == 0)
             {
                 return;
             }
 
             // Update the cached objects on the calling (UI) thread so property
             // change notifications stay on the dispatcher.
-            foreach (var bookmark in targets)
+            foreach (var bookmark in bookmarksToUpdate)
             {
                 bookmark.CategoryId = categoryId;
             }
@@ -173,7 +173,7 @@ namespace Bookmark_Manager.Data
             var connection = await BookmarkDatabase.Instance.GetConnectionAsync();
             await connection.RunInTransactionAsync(tx =>
             {
-                foreach (var bookmark in targets)
+                foreach (var bookmark in bookmarksToUpdate)
                 {
                     tx.Update(bookmark);
                 }
@@ -222,7 +222,7 @@ namespace Bookmark_Manager.Data
 
         public async Task<ParsedPreview> ParseLinkPreviewAsync(string url)
         {
-            var result = new ParsedPreview();
+            var preview = new ParsedPreview();
             try
             {
                 using (var client = new HttpClient())
@@ -238,7 +238,7 @@ namespace Bookmark_Manager.Data
                         var titleMatch = Regex.Match(html, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                         if (titleMatch.Success)
                         {
-                            result.Title = WebDecode(titleMatch.Groups[1].Value.Trim());
+                            preview.Title = WebDecode(titleMatch.Groups[1].Value.Trim());
                         }
 
                         var imageMatch = Regex.Match(html, @"<meta\s+[^>]*(?:property|name)=[""']og:image[""']\s+content=[""']([^""']+)[""']", RegexOptions.IgnoreCase);
@@ -248,17 +248,17 @@ namespace Bookmark_Manager.Data
                         }
                         if (imageMatch.Success)
                         {
-                            string imgUrl = imageMatch.Groups[1].Value.Trim();
-                            if (imgUrl.StartsWith("/"))
+                            string imageUrl = imageMatch.Groups[1].Value.Trim();
+                            if (imageUrl.StartsWith("/"))
                             {
                                 try
                                 {
                                     var uri = new Uri(url);
-                                    imgUrl = uri.Scheme + "://" + uri.Host + imgUrl;
+                                    imageUrl = uri.Scheme + "://" + uri.Host + imageUrl;
                                 }
                                 catch { }
                             }
-                            result.ImageUrl = imgUrl;
+                            preview.ImageUrl = imageUrl;
                         }
 
                         var descMatch = Regex.Match(html, @"<meta\s+[^>]*(?:name|property)=[""'](?:description|og:description)[""']\s+content=[""']([^""']+)[""']", RegexOptions.IgnoreCase);
@@ -268,12 +268,12 @@ namespace Bookmark_Manager.Data
                         }
                         if (descMatch.Success)
                         {
-                            string rawDesc = WebDecode(descMatch.Groups[1].Value.Trim());
-                            result.Snippet = ClampWords(rawDesc, 12);
+                            string rawDescription = WebDecode(descMatch.Groups[1].Value.Trim());
+                            preview.Snippet = ClampWords(rawDescription, 12);
                         }
                         else
                         {
-                            result.Snippet = ClampWords(result.Title, 12);
+                            preview.Snippet = ClampWords(preview.Title, 12);
                         }
                     }
                 }
@@ -283,7 +283,7 @@ namespace Bookmark_Manager.Data
                 // Ignore and return defaults/fallbacks on failure.
             }
 
-            return result;
+            return preview;
         }
 
         private string WebDecode(string input)

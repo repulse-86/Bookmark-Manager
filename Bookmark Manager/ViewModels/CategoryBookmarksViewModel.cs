@@ -28,9 +28,9 @@ namespace Bookmark_Manager.ViewModels
             private set { SetProperty(ref categoryTitle, value, "CategoryTitle"); }
         }
 
-        public void Load(string id)
+        public void Load(string categoryId)
         {
-            categoryId = id;
+            this.categoryId = categoryId;
 
             var category = string.IsNullOrEmpty(categoryId)
                 ? null

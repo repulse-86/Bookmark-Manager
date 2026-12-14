@@ -8,7 +8,7 @@ namespace Bookmark_Manager.ViewModels
     {
         private readonly CategoryStore categoryStore;
 
-        private string editCategoryId;
+        private string editingCategoryId;
         private string categoryName = string.Empty;
         private bool isEditing;
 
@@ -29,21 +29,21 @@ namespace Bookmark_Manager.ViewModels
             private set { SetProperty(ref isEditing, value, "IsEditing"); }
         }
 
-        public void Load(string id)
+        public void Load(string categoryId)
         {
-            var category = string.IsNullOrEmpty(id)
+            var category = string.IsNullOrEmpty(categoryId)
                 ? null
-                : categoryStore.FindById(id);
+                : categoryStore.FindById(categoryId);
 
             if (category != null)
             {
-                editCategoryId = id;
+                editingCategoryId = categoryId;
                 IsEditing = true;
                 CategoryName = category.Name;
             }
             else
             {
-                editCategoryId = null;
+                editingCategoryId = null;
                 IsEditing = false;
                 CategoryName = string.Empty;
             }
@@ -51,19 +51,19 @@ namespace Bookmark_Manager.ViewModels
 
         public async Task<bool> SaveAsync()
         {
-            string name = CategoryName;
-            if (string.IsNullOrWhiteSpace(name))
+            string categoryName = CategoryName;
+            if (string.IsNullOrWhiteSpace(categoryName))
             {
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(editCategoryId))
+            if (!string.IsNullOrEmpty(editingCategoryId))
             {
-                await categoryStore.UpdateAsync(editCategoryId, name);
+                await categoryStore.UpdateAsync(editingCategoryId, categoryName);
             }
             else
             {
-                await categoryStore.AddAsync(name);
+                await categoryStore.AddAsync(categoryName);
             }
 
             return true;

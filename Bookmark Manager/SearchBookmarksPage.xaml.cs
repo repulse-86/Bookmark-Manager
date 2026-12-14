@@ -87,22 +87,22 @@ namespace Bookmark_Manager
             }
         }
 
-        private void ShowContextMenu(FrameworkElement element)
+        private void ShowContextMenu(FrameworkElement sourceElement)
         {
-            if (element == null) return;
-            var bookmark = element.DataContext as Bookmark;
+            if (sourceElement == null) return;
+            var bookmark = sourceElement.DataContext as Bookmark;
             if (bookmark == null) return;
 
             var menu = new MenuFlyout();
 
             var editItem = new MenuFlyoutItem { Text = "edit" };
-            editItem.Click += (s, args) =>
+            editItem.Click += (sender, args) =>
             {
                 Frame.Navigate(typeof(AddBookmarkPage), bookmark.Id);
             };
 
             var deleteItem = new MenuFlyoutItem { Text = "delete" };
-            deleteItem.Click += async (s, args) =>
+            deleteItem.Click += async (sender, args) =>
             {
                 await this.viewModel.DeleteAsync(bookmark);
             };
@@ -110,7 +110,7 @@ namespace Bookmark_Manager
             menu.Items.Add(editItem);
             menu.Items.Add(deleteItem);
 
-            menu.ShowAt(element);
+            menu.ShowAt(sourceElement);
         }
 
         #endregion

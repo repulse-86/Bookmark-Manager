@@ -11,7 +11,7 @@ namespace Bookmark_Manager.ViewModels
         private readonly BookmarkStore bookmarkStore;
         private readonly CategoryStore categoryStore;
 
-        private string editBookmarkId;
+        private string editingBookmarkId;
         private string url = string.Empty;
         private Category selectedCategory;
         private bool isEditing;
@@ -63,15 +63,15 @@ namespace Bookmark_Manager.ViewModels
             get { return !isBusy; }
         }
 
-        public void Load(string id)
+        public void Load(string bookmarkId)
         {
-            var bookmark = string.IsNullOrEmpty(id)
+            var bookmark = string.IsNullOrEmpty(bookmarkId)
                 ? null
-                : bookmarkStore.FindById(id);
+                : bookmarkStore.FindById(bookmarkId);
 
             if (bookmark != null)
             {
-                editBookmarkId = id;
+                editingBookmarkId = bookmarkId;
                 IsEditing = true;
                 Url = bookmark.Url;
                 SelectedCategory = categoryStore.FindById(bookmark.CategoryId)
@@ -79,7 +79,7 @@ namespace Bookmark_Manager.ViewModels
             }
             else
             {
-                editBookmarkId = null;
+                editingBookmarkId = null;
                 IsEditing = false;
                 Url = string.Empty;
                 SelectedCategory = categoryStore.Categories.FirstOrDefault();
@@ -100,9 +100,9 @@ namespace Bookmark_Manager.ViewModels
 
             try
             {
-                if (!string.IsNullOrEmpty(editBookmarkId))
+                if (!string.IsNullOrEmpty(editingBookmarkId))
                 {
-                    await bookmarkStore.UpdateAsync(editBookmarkId, targetUrl, categoryId);
+                    await bookmarkStore.UpdateAsync(editingBookmarkId, targetUrl, categoryId);
                 }
                 else
                 {
