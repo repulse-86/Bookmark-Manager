@@ -12,13 +12,12 @@ namespace Bookmark_Manager.ViewModels
 
         private string currentQuery = string.Empty;
 
+        public ObservableCollection<Bookmark> SearchResults { get; private set; } = new ObservableCollection<Bookmark>();
+
         public SearchBookmarksViewModel(BookmarkStore bookmarkStore)
         {
             this.bookmarkStore = bookmarkStore;
-            this.SearchResults = new ObservableCollection<Bookmark>();
         }
-
-        public ObservableCollection<Bookmark> SearchResults { get; private set; }
 
         public void Search(string query)
         {

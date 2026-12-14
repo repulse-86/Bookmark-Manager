@@ -1,4 +1,4 @@
-﻿using Bookmark_Manager.Common;
+using Bookmark_Manager.Common;
 using Bookmark_Manager.Data;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -14,14 +14,13 @@ namespace Bookmark_Manager.ViewModels
         private string categoryId;
         private string categoryTitle = "category";
 
+        public ObservableCollection<Bookmark> Bookmarks { get; private set; } = new ObservableCollection<Bookmark>();
+
         public CategoryBookmarksViewModel(BookmarkStore bookmarkStore, CategoryStore categoryStore)
         {
             this.bookmarkStore = bookmarkStore;
             this.categoryStore = categoryStore;
-            this.Bookmarks = new ObservableCollection<Bookmark>();
         }
-
-        public ObservableCollection<Bookmark> Bookmarks { get; private set; }
 
         public string CategoryTitle
         {
